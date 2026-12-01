@@ -27,3 +27,6 @@ Pinned chart rendering also caught that its affinity map is not templated. The f
 New focused native and actual-binary runtime steps are blocking in the existing test workflow. The pre-existing optional legacy suite remains optional. Hosted CI results are recorded on the PR separately; no green CI is assumed from workflow text. Only the targeted local suite was run, not every unrelated provider/infrastructure fixture.
 
 This is single-node query availability, not missing-copy repair. Existing explicit consumer RF1 overrides stay authoritative. Production adoption requires a published module version, downstream version adoption, qualified historical copies and removal of conflicting overrides. No release, apply, live failover exercise or 24h/seven-day observation was performed.
+
+## Publication
+Draft module PR: https://github.com/dasmeta/terraform-onpremise-grafana/pull/116. No customer/incident identifiers are included in this public branch. Repository hooks passed before commit. The installed documentation formatter also produced unrelated pre-existing table formatting changes; these were inspected and excluded from the isolated branch. Hosted CI is checked separately; no release or deployment is claimed.

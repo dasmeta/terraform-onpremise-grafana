@@ -18,6 +18,6 @@
 
 ## Delivery
 - [x] T009 Run focused verification, review diff/metadata and record results in validation.md.
-- [ ] T010 Publish module PR, link private tracking privately and leave deployment/release/adoption gates explicit.
+- [x] T010 Publish module PR, link private tracking privately and leave deployment/release/adoption gates explicit.
 
 Dependencies: T001 -> T002 -> T003/T004 -> T005 -> T006 -> T007 -> T008 -> T009 -> T010. Tests and research may be independent; implementation is sequential. Deployment and release are not part of these tasks.
