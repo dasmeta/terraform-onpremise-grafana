@@ -14,10 +14,13 @@ jobs:
       id-token: write
     steps:
     - name: Pre-Commit
-      uses: dasmeta/reusable-actions-workflows/pre-commit@4.2.1
+      uses: dasmeta/reusable-actions-workflows/pre-commit@4.4.0
       with:
         repo-token: ${{ secrets.GITHUB_TOKEN }}
         aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-        path: modules/${{ matrix.path }}
-      continue-on-error: true
+        path: .
+        terraform-docs-version: "0.20.0"
+        terraform-version: "1.9.8"
+        scope: ${{ github.event_name == 'pull_request' && 'changed' || 'all' }}
+        fail-on-error: "true"
