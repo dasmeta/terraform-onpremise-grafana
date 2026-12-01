@@ -123,50 +123,6 @@ The module does not enable persistent storage for VMAgent. If its queue uses
 samples. Check `max(vmagent_remotewrite_pending_data_bytes) == 0` before
 switching or rolling back, or configure persistent queue storage separately.
 
-## Replicated query availability
-
-The shared defaults write two copies and query with `replicationFactor=2`.
-With two storage nodes, ordinary loss of either node still permits instant
-and range queries against the surviving copy and new writes to the survivor.
-No On-Demand node selector or capacity-specific toleration is added.
-The existing default storage count remains three; callers can configure two.
-
-`search.skipSlowReplicas=false` collects all available replica histories
-instead of intentionally skipping the slowest one. This favors correctness
-over lowest latency and may increase query load/latency.
-`search.denyPartialResponse=true` rejects responses the backend classifies as
-partial; RF2 still tolerates one unavailable storage node. Zero available
-storage nodes produce an error, not an empty healthy result.
-
-Storage now has an enabled PDB with `maxUnavailable=1` and preferred hostname
-anti-affinity. Host separation is best effort, not a hard scheduling rule;
-check actual placement. The PDB controls voluntary evictions, not forced Spot
-loss or controller-driven StatefulSet updates. Both remain overrideable via
-`extra_configs` in the later Helm values layer.
-
-### Two-node recovery limit
-
-RF2 assumes the requested data has two copies; it does not verify that fact.
-While one of two storage nodes is down, new samples have only one distinct
-copy. vminsert does not automatically backfill the missing copy when the
-other node returns. If the sole holder later fails, queries may return HTTP200
-with missing history. Waiting for all available replicas merges their
-histories when both return, but does not repair either replica.
-
-Monitor `vm_rpc_rows_incompletely_replicated_total` and qualify existing
-historical copies before relying on failover. Keeping two copies of new
-samples during one storage failure requires at least three storage nodes
-for RF2. A two-node topology needs a separately tested recovery/replicated-
-ingestion design for stronger guarantees.
-
-Existing explicit `vmselect.extraArgs.replicationFactor=1` overrides remain
-active after an upgrade and still require all storage nodes when partial
-responses are denied. Remove conflicting overrides only after evaluating
-copy completeness and adopting a released module version. Defaults do not
-override caller policy. Preserve the configured deduplication interval.
-See [the two-node example](../../examples/victoria-metrics-failover/) and
-[the pinned replication guidance](https://github.com/VictoriaMetrics/VictoriaMetrics/blob/v1.132.0/docs/victoriametrics/Cluster-VictoriaMetrics.md#replication-and-data-safety).
-
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 ## Requirements
 
