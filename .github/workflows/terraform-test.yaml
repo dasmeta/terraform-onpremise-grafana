@@ -23,6 +23,37 @@ jobs:
     - name: Validate pod-name regexes
       run: bash tests/pod-name-regex.sh
 
+    - uses: hashicorp/setup-terraform@v4.0.1
+      with:
+        terraform_version: 1.9.8
+
+    - name: Verify replicated storage defaults
+      run: |
+        terraform init -backend=false -input=false
+        terraform test -filter=tests/victoria-metrics-failover.tftest.hcl -json -verbose > "$RUNNER_TEMP/vm-failover-plan.jsonl" || {
+          cat "$RUNNER_TEMP/vm-failover-plan.jsonl"
+          exit 1
+        }
+
+    - name: Verify pinned chart rendering
+      run: |
+        python3 -m pip install PyYAML==6.0.3
+        chart="$RUNNER_TEMP/victoria-metrics-cluster-0.31.0.tgz"
+        curl --fail --location --retry 3 https://github.com/VictoriaMetrics/helm-charts/releases/download/victoria-metrics-cluster-0.31.0/victoria-metrics-cluster-0.31.0.tgz -o "$chart"
+        python3 tests/render-victoria-metrics-failover.py --plan-json "$RUNNER_TEMP/vm-failover-plan.jsonl" --chart "$chart"
+
+    - name: Verify storage failover with pinned binaries
+      run: |
+        set -euo pipefail
+        binary_dir=$(mktemp -d)
+        release=https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/v1.132.0
+        asset=victoria-metrics-linux-amd64-v1.132.0-cluster
+        curl --fail --location --retry 3 "$release/$asset.tar.gz" -o "$binary_dir/$asset.tar.gz"
+        curl --fail --location --retry 3 "$release/${asset}_checksums.txt" -o "$binary_dir/checksums.txt"
+        tar -xzf "$binary_dir/$asset.tar.gz" -C "$binary_dir"
+        (cd "$binary_dir" && sha256sum --check checksums.txt)
+        python3 tests/victoria-metrics-failover.py --bin-dir "$binary_dir"
+
     - uses: dasmeta/reusable-actions-workflows/terraform-test@4.2.1
       with:
         aws-region: ${{ secrets.AWS_REGION}}
