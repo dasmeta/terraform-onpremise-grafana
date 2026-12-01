@@ -1,4 +1,15 @@
 locals {
+  vmstorage_affinity_app = coalesce(try(var.extra_configs.vmstorage.name, null), "vmstorage")
+  vmstorage_affinity_release = coalesce(
+    try(var.extra_configs.argocdReleaseOverride, null), var.release_name,
+  )
+  vmstorage_affinity_instance = (
+    try(var.extra_configs.disableNameTruncation, false) == true ||
+    try(var.extra_configs.global.disableNameTruncation, false) == true
+    ? local.vmstorage_affinity_release
+    : trimsuffix(substr(local.vmstorage_affinity_release, 0, 63), "-")
+  )
+
   cluster_vminsert_service_name = trimsuffix(substr(
     "${var.release_name}-victoria-metrics-cluster-vminsert",
     0,

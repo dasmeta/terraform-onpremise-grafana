@@ -29,14 +29,35 @@ resource "helm_release" "victoria_metrics" {
       vmselect = {
         replicaCount = var.configs.vmselect.replica_count
         extraArgs = {
-          replicationFactor         = 2
-          "dedup.minScrapeInterval" = "1ms"
-          "search.skipSlowReplicas" = true
+          replicationFactor            = 2
+          "dedup.minScrapeInterval"    = "1ms"
+          "search.skipSlowReplicas"    = false
+          "search.denyPartialResponse" = true
         }
       }
       vmstorage = {
         replicaCount    = var.configs.vmstorage.replica_count
         retentionPeriod = var.configs.retention_period
+        podDisruptionBudget = {
+          enabled        = true
+          maxUnavailable = try(var.extra_configs.vmstorage.podDisruptionBudget.minAvailable, null) == null ? 1 : null
+        }
+        affinity = {
+          podAntiAffinity = {
+            preferredDuringSchedulingIgnoredDuringExecution = [{
+              weight = 100
+              podAffinityTerm = {
+                topologyKey = "kubernetes.io/hostname"
+                labelSelector = {
+                  matchLabels = {
+                    app                          = local.vmstorage_affinity_app
+                    "app.kubernetes.io/instance" = local.vmstorage_affinity_instance
+                  }
+                }
+              }
+            }]
+          }
+        }
         resources = {
           requests = {
             cpu    = "500m"

@@ -123,6 +123,57 @@ The module does not enable persistent storage for VMAgent. If its queue uses
 samples. Check `max(vmagent_remotewrite_pending_data_bytes) == 0` before
 switching or rolling back, or configure persistent queue storage separately.
 
+## Replicated query defaults and overrides
+
+Writes and queries default to `replicationFactor=2`. Queries collect every
+available replica's history (`search.skipSlowReplicas=false`) and reject
+responses classified as partial (`search.denyPartialResponse=true`). With two
+storage nodes and fully replicated history, either surviving node can serve
+queries. Querying every available replica may increase latency and load.
+
+Storage defaults enable a PDB with `maxUnavailable=1` and prefer separate
+hostnames through anti-affinity. Host separation is best effort; no capacity
+class is required. Replica counts, volumes, retention and deduplication
+intervals are unchanged.
+
+Caller `extra_configs` values override these defaults. For example, an
+explicit policy requiring every storage node, which disables single-node
+query failover, can be retained as follows:
+
+```hcl
+extra_configs = {
+  vmselect = {
+    extraArgs = { replicationFactor = 1 }
+  }
+  vmstorage = {
+    podDisruptionBudget = { minAvailable = 1 }
+    affinity            = { podAntiAffinity = null }
+  }
+}
+```
+
+A supplied `minAvailable` suppresses the default `maxUnavailable`; setting
+`podDisruptionBudget.enabled=false` disables the budget. Setting
+`affinity.podAntiAffinity=null` removes the preferred anti-affinity.
+
+### Rollout and recovery
+
+The new vmselect arguments roll its Deployment. Adding storage affinity
+changes the StatefulSet pod template and restarts storage according to its
+rolling-update strategy. The PDB controls voluntary evictions; it does not
+serialize controller-driven updates or prevent forced Spot interruption.
+Plan the apply, verify placement/PVC attachment capacity, and monitor each
+replacement through readiness and successful queries. With RF2, losing more
+than one storage node now returns an error instead of a classified-partial
+response. Preserve the prior values for rollback and never delete PVCs.
+
+RF2 assumes the queried history has two copies. With exactly two nodes,
+samples written while one is down have only one copy and are not automatically
+backfilled on recovery. A later failure of the sole holder can therefore
+produce successful queries with missing history. Qualify historical copies
+before removing strict overrides; this change does not provide automatic
+missing-copy repair.
+
 <!-- BEGINNING OF PRE-COMMIT-TERRAFORM DOCS HOOK -->
 ## Requirements
 
