@@ -46,6 +46,18 @@ Back up the Grafana database before a major-version upgrade and verify the
 rendered chart, sign-in, data sources, dashboards, and alerting in a test
 environment before applying it to production.
 
+## VictoriaMetrics storage failover
+
+Replicated query defaults support a two-storage-node configuration with either
+copy available, without requiring On-Demand placement. Available healthy
+histories are merged instead of skipping the slowest replica. Storage PDB and
+preferred hostname anti-affinity help with voluntary eviction and placement.
+Two-node writes during an outage have only one copy and are not automatically
+repaired on recovery; HTTP success alone is not proof of complete history.
+Explicit caller RF1 overrides still disable this failover behavior.
+See [availability, migration and recovery limits](modules/victoria-metrics/README.md#replicated-query-availability)
+and the [two-node example](examples/victoria-metrics-failover/).
+
 ## Tempo service maps with VictoriaMetrics
 
 When both Tempo and VictoriaMetrics are enabled, the module updates the single
