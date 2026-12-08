@@ -150,6 +150,7 @@ variable "notifications" {
   type = object({
     contact_point   = optional(string, "Slack")       # The default contact point to route all unmatched notifications to
     group_by        = optional(list(string), ["..."]) # A list of alert labels to group alerts into notifications by
+    group_wait      = optional(string, null)          # Initial notification wait; null retains the provider default or parent timing.
     group_interval  = optional(string, "5m")          # Minimum time interval between two notifications for the same group
     repeat_interval = optional(string, "4h")          # Minimum time interval for re-sending a notification if an alert is still firing
 
@@ -169,9 +170,12 @@ variable "notifications" {
     }), null)
 
     policies = optional(list(object({
-      contact_point = optional(string, null) # The contact point to route notifications that match this rule to
-      continue      = optional(bool, true)   # Whether to continue matching subsequent rules if an alert matches the current rule. Otherwise, the rule will be 'consumed' by the first policy to match it
-      group_by      = optional(list(string), ["..."])
+      contact_point   = optional(string, null) # The contact point to route notifications that match this rule to
+      continue        = optional(bool, true)   # Whether to continue matching subsequent rules if an alert matches the current rule. Otherwise, the rule will be 'consumed' by the first policy to match it
+      group_by        = optional(list(string), ["..."])
+      group_wait      = optional(string, null) # Initial notification wait; null retains the provider default or parent timing.
+      group_interval  = optional(string, null) # Minimum time between changed-group notifications; null inherits parent timing.
+      repeat_interval = optional(string, null) # Repeat time for unchanged firing groups; null inherits parent timing.
 
       matchers = optional(list(object({
         label = optional(string, "priority") # The name of the label to match against
@@ -179,10 +183,13 @@ variable "notifications" {
         value = optional(string, "P1")       # The label value to match against
       })), [])
       policies = optional(list(object({ # sub-policies(there is also possibility to implement also ability for sub.sub.sub-policies, but for not seems existing configs are enough)
-        contact_point = optional(string, null)
-        continue      = optional(bool, true)
-        group_by      = optional(list(string), ["..."])
-        mute_timings  = optional(list(string), [])
+        contact_point   = optional(string, null)
+        continue        = optional(bool, true)
+        group_by        = optional(list(string), ["..."])
+        group_wait      = optional(string, null) # Initial notification wait; null retains the provider default or parent timing.
+        group_interval  = optional(string, null) # Minimum time between changed-group notifications; null inherits parent timing.
+        repeat_interval = optional(string, null) # Repeat time for unchanged firing groups; null inherits parent timing.
+        mute_timings    = optional(list(string), [])
 
         matchers = optional(list(object({
           label = optional(string, "priority")

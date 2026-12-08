@@ -3,6 +3,7 @@ resource "grafana_notification_policy" "this" {
 
   contact_point      = var.notifications.contact_point
   group_by           = var.notifications.group_by
+  group_wait         = var.notifications.group_wait
   group_interval     = var.notifications.group_interval
   repeat_interval    = var.notifications.repeat_interval
   disable_provenance = var.disable_provenance
@@ -11,10 +12,13 @@ resource "grafana_notification_policy" "this" {
     for_each = var.notifications.policies
 
     content {
-      contact_point = policy.value.contact_point
-      continue      = policy.value.continue
-      group_by      = policy.value.group_by
-      mute_timings  = grafana_mute_timing.this.*.name
+      contact_point   = policy.value.contact_point
+      continue        = policy.value.continue
+      group_by        = policy.value.group_by
+      group_wait      = policy.value.group_wait
+      group_interval  = policy.value.group_interval
+      repeat_interval = policy.value.repeat_interval
+      mute_timings    = grafana_mute_timing.this.*.name
 
       dynamic "matcher" {
         for_each = policy.value.matchers
@@ -30,10 +34,13 @@ resource "grafana_notification_policy" "this" {
         for_each = try(policy.value.policies, [])
 
         content {
-          contact_point = policy.value.contact_point
-          continue      = policy.value.continue
-          group_by      = policy.value.group_by
-          mute_timings  = grafana_mute_timing.this.*.name
+          contact_point   = policy.value.contact_point
+          continue        = policy.value.continue
+          group_by        = policy.value.group_by
+          group_wait      = policy.value.group_wait
+          group_interval  = policy.value.group_interval
+          repeat_interval = policy.value.repeat_interval
+          mute_timings    = grafana_mute_timing.this.*.name
 
           dynamic "matcher" {
             for_each = policy.value.matchers
