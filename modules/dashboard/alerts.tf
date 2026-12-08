@@ -23,11 +23,13 @@ locals {
 module "widget_alerts" {
   source = "../alerts/modules/rules"
 
-  folder_name      = var.folder_name
-  alert_rules      = local.widget_alert_rules
-  annotations      = try(var.alerts.annotations, {})
-  labels           = try(var.alerts.labels, {})
-  folder_name_uids = var.folder_name_uids
+  folder_name = var.folder_name
+  alert_rules = local.widget_alert_rules
+  annotations = try(var.alerts.annotations, {})
+  labels      = try(var.alerts.labels, {})
+  folder_name_uids = length(var.folder_name_uids) > 0 ? var.folder_name_uids : (
+    var.create_folder ? { (var.folder_name) = grafana_folder.this[0].uid } : {}
+  )
 
   depends_on = [grafana_folder.this]
 }

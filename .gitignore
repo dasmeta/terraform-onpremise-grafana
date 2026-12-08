@@ -40,3 +40,8 @@ terraform.rc
 # Local AI-assisted planning artifacts are not part of the published module.
 /docs/superpowers/
 /.worktrees/
+
+# Local verification artifacts
+__pycache__/
+*.pyc
+tests/**/.terraform.lock.hcl
