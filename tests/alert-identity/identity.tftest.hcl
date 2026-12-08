@@ -1,7 +1,6 @@
 mock_provider "grafana" {
   mock_resource "grafana_folder" {
-    defaults        = { uid = "owned-folder" }
-    override_during = plan
+    defaults = { uid = "owned-folder" }
   }
   mock_data "grafana_folder" { defaults = { uid = "looked-up-folder" } }
 }
@@ -28,7 +27,8 @@ run "explicit_uid_precedes_hash_and_preserves_pause" {
 }
 
 run "owned_folder_is_passed_to_alerts" {
-  command = plan
+  # Mocked apply makes computed folder UIDs available on the CI Terraform 1.9 runtime.
+  command = apply
   module { source = "../../modules/dashboard" }
   variables {
     name             = "example monitoring"

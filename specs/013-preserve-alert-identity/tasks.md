@@ -6,7 +6,7 @@
 - [x] T004 [US1] Forward explicit uid/is_paused through custom-rule schemas and rules/main.tf
 - [x] T005 [US1] Forward Karpenter per-alert pause state in block-karpenter variables/output
 - [x] T006 [US1] Document optional fields and generic example; run focused native tests
-- [ ] T007 Review and publish source preparation; release/adoption remain pending
+- [x] T007 Review and publish source preparation; release/adoption remain pending
 
 ## Dependencies
 Setup precedes implementation. Verification precedes publication. Source changes and backup procedures can be reviewed independently; no production command is part of preparation.
