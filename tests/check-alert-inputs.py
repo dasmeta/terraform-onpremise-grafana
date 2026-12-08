@@ -14,8 +14,8 @@ for explicit in [False, True]:
         path = Path(directory)
         (path / "variables.tf").write_text((root / "variables.tf").read_text())
         (path / "inputs.auto.tfvars.json").write_text(json.dumps({"alerts": {"rules": [rule]}}))
-        subprocess.run(["terraform", "-chdir=" + directory, "init", "-backend=false", "-input=false", "-no-color"], check=True, stdout=subprocess.DEVNULL)
-        result = subprocess.run(["terraform", "-chdir=" + directory, "console", "-no-color"], input="jsonencode({uid=var.alerts.rules[0].uid,paused=var.alerts.rules[0].is_paused})\n", text=True, capture_output=True, check=True)
+        subprocess.run(["terraform", "-chdir=" + directory, "init", "-backend=false", "-input=false", "-no-color"], check=True, timeout=120, stdout=subprocess.DEVNULL)
+        result = subprocess.run(["terraform", "-chdir=" + directory, "console", "-no-color"], input="jsonencode({uid=var.alerts.rules[0].uid,paused=var.alerts.rules[0].is_paused})\n", text=True, capture_output=True, check=True, timeout=120)
         actual = json.loads(json.loads(result.stdout.strip()))
         expected = {"uid": "existing-rule" if explicit else None, "paused": explicit}
         if actual != expected:
