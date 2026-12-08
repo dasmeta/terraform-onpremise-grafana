@@ -178,6 +178,7 @@ output "alert_rules" {
       datasource           = var.datasource
       no_data_state        = var.defaults.no_data_state
       exec_err_state       = var.defaults.exec_err_state
+      is_paused            = coalesce(var.alerts[key].is_paused, var.defaults.is_paused)
       expr                 = local.expr[key]
       pending_period       = coalesce(var.alerts[key].pending_period, var.defaults.pending_period)
       function             = "last"
