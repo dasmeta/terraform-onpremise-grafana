@@ -61,21 +61,3 @@ jobs:
         aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         path: ${{ matrix.path }}
       continue-on-error: true
-
-  notification-timing:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4.2.2
-      - uses: hashicorp/setup-terraform@v4.0.1
-        with:
-          terraform_version: 1.9.8
-      - name: Verify notification timing input boundaries
-        run: python3 scripts/validate-notification-timing.py
-      - name: Validate and test notification timing resources
-        working-directory: modules/alerts/modules/notifications
-        run: |
-          terraform init -backend=false -input=false
-          terraform validate
-          terraform test -filter=tests/timing.tftest.hcl

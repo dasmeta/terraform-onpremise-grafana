@@ -921,20 +921,3 @@ When consuming this module through `dasmeta/grafanav12/aws` (for example a downs
 | <a name="output_victoria_metrics"></a> [victoria\_metrics](#output\_victoria\_metrics) | VictoriaMetrics child-module outputs. |
 | <a name="output_widget_alert_rules"></a> [widget\_alert\_rules](#output\_widget\_alert\_rules) | Information about created widget alert rules |
 <!-- END_TF_DOCS -->
-
-## Notification policy timing
-
-Notification objects accept optional `group_wait` at the root, and optional
-`group_wait`, `group_interval`, and `repeat_interval` at both child policy levels.
-Omitting initial root wait preserves the provider default; omitted child timings
-inherit the parent. A datasource-error-only route can set `group_wait = "10m"`
-without changing ordinary alert thresholds or production routing. Check the labels
-actually present on generated datasource-error alerts before choosing matchers.
-
-Wrapper support requires adoption of a release of the downstream module containing
-these fields. Existing registry pins are intentionally unchanged in this PR; merge
-and release the dependency first, then update the consumer pins before applying.
-
-Verify the resource module with `terraform -chdir=modules/alerts/modules/notifications init -backend=false`, then `terraform -chdir=modules/alerts/modules/notifications validate` and `terraform -chdir=modules/alerts/modules/notifications test -filter=tests/timing.tftest.hcl`.
-
-Run `python3 scripts/validate-notification-timing.py` from the repository root to check that explicit, omitted and null timing values survive the typed inputs. This check uses Terraform console without providers or live credentials.
