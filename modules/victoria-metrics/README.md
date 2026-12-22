@@ -250,7 +250,6 @@ No modules.
 | <a name="input_prometheus_converter_enabled"></a> [prometheus\_converter\_enabled](#input\_prometheus\_converter\_enabled) | Whether the Operator converts Prometheus monitor resources during a dual-backend migration. | `bool` | `true` | no |
 | <a name="input_release_name"></a> [release\_name](#input\_release\_name) | victoria metrics release name | `string` | `"victoria-metrics"` | no |
 
-
 ## Outputs
 
 | Name | Description |
