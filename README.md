@@ -318,10 +318,23 @@ remote-write destinations, and drops outgoing alerts. The chart can still
 discover the existing Alertmanager, which can receive alerts from VMAlert.
 
 `operator.use_existing` keeps the Operator Helm release and converter settings
-under their existing owner. Import or reconcile the VMAgent resources release
-before applying if it already exists. Helm ownership for the individual
-resources must agree with that release. Switching from a module-managed
-Operator to an external one requires a separate ownership review and state move.
+under their existing owner. The minimum supported baseline is VictoriaMetrics
+Operator v0.74.0 with its matching `operator.victoriametrics.com/v1beta1` CRDs,
+as shipped by the pinned Operator chart 0.67.2. The API group and version can
+stay the same across different CRD schemas. Before cutover, verify the installed
+schema accepts the generated VMAgent and VMServiceScrape fields, including
+`max_scrape_size`:
+
+```sh
+kubectl explain vmservicescrape.spec.endpoints.max_scrape_size --api-version=operator.victoriametrics.com/v1beta1
+kubectl apply --dry-run=server --validate=strict -f rendered-vm-resources.yaml
+```
+
+Use the rendered VMAgent and scrape manifests for the dry run. Import or
+reconcile the VMAgent resources release before applying if it already exists.
+Helm ownership for the individual resources must agree with that release.
+Switching from a module-managed Operator to an external one requires a
+separate ownership review and state move.
 
 The kube-state-metrics size limit applies to the generated native scrape.
 If an existing scrape already has an owner, set

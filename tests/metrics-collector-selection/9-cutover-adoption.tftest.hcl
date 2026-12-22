@@ -140,3 +140,31 @@ run "operator_ownership_modes_are_exclusive" {
 
   expect_failures = [var.victoria_metrics]
 }
+
+run "managed_scrape_rejects_unsupported_size_unit" {
+  command = plan
+
+  module {
+    source = "../../modules/victoria-metrics"
+  }
+
+  variables {
+    agent_kube_state_metrics_max_scrape_size = "80MB"
+  }
+
+  expect_failures = [var.agent_kube_state_metrics_max_scrape_size]
+}
+
+run "managed_scrape_rejects_fractional_size" {
+  command = plan
+
+  module {
+    source = "../../modules/victoria-metrics"
+  }
+
+  variables {
+    agent_kube_state_metrics_max_scrape_size = "1.5MiB"
+  }
+
+  expect_failures = [var.agent_kube_state_metrics_max_scrape_size]
+}

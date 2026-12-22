@@ -13,9 +13,12 @@ standalone agent Helm release.
 
 `agent_enabled = true` requires `operator_enabled = true` or
 `operator_use_existing = true`. The two options are mutually exclusive.
-In external mode the existing Operator and CRDs must already be installed.
-The module creates the VMAgent custom-resource release without installing a
-second Operator. The Operator Helm release owns only the controller and official
+In external mode, use VictoriaMetrics Operator v0.74.0 or newer and install
+its matching `operator.victoriametrics.com/v1beta1` CRDs first. This baseline
+matches Operator chart 0.67.2. Before cutover, validate the rendered resources
+against the cluster with a strict server-side dry run and confirm the installed
+VMServiceScrape CRD exposes `spec.endpoints[].max_scrape_size`. The module uses
+the existing Operator to reconcile the VMAgent custom-resource release. The Operator Helm release owns only the controller and official
 CRDs. A separate
 module-local Helm release depends on it and owns all generated custom-resource
 instances. This makes a clean VictoriaMetrics-only install valid without
