@@ -28,6 +28,12 @@ variable "collector_enabled" {
   default     = true
 }
 
+variable "retain_server" {
+  type        = bool
+  default     = false
+  description = "Keep the Prometheus server available for historical queries when collection is disabled."
+}
+
 variable "remote_write_url" {
   type        = string
   description = "Selector-owned remote-write destination. Null leaves caller remoteWrite settings unchanged."

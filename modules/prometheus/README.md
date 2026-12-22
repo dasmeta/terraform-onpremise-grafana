@@ -4,7 +4,11 @@ The `collector_enabled` input controls whether the Prometheus server actively
 scrapes targets. The Helm release can remain installed with
 `collector_enabled = false` while VictoriaMetrics is selected; the root module
 sets this from `metrics_collector`. Selector-owned Prometheus activation is
-applied after raw chart overrides. The CRD gate is also protected, and
+applied after raw chart overrides. When collection is disabled,
+`retain_server = true` retains the server and its historical TSDB. The
+server selects zero scrape and rule objects, receives no remote writes,
+and drops outgoing alerts. The existing chart Alertmanager settings remain
+available to other evaluators. The CRD gate is also protected, and
 the selector-owned validation `remoteWrite` replaces only that field inside
 `prometheusSpec`; caller selectors, affinity, storage, and other sibling fields
 remain intact. The release may be removed after all application-owned
@@ -63,6 +67,8 @@ No modules.
 | <a name="input_release_name"></a> [release\_name](#input\_release\_name) | prometheus release name | `string` | `"prometheus"` | no |
 | <a name="input_remote_write_url"></a> [remote\_write\_url](#input\_remote\_write\_url) | Selector-owned remote-write destination. Null leaves caller remoteWrite settings unchanged. | `string` | `null` | no |
 
+| <a name="input_retain_server"></a> [retain\_server](#input\_retain\_server) | Keep the Prometheus server available for historical queries when collection is disabled. | `bool` | `false` | no |
+
 ## Outputs
 
 | Name | Description |
@@ -106,6 +112,8 @@ No modules.
 | <a name="input_namespace"></a> [namespace](#input\_namespace) | namespace to use for deployment | `string` | `"monitoring"` | no |
 | <a name="input_release_name"></a> [release\_name](#input\_release\_name) | prometheus release name | `string` | `"prometheus"` | no |
 | <a name="input_remote_write_url"></a> [remote\_write\_url](#input\_remote\_write\_url) | Selector-owned remote-write destination. Null leaves caller remoteWrite settings unchanged. | `string` | `null` | no |
+
+| <a name="input_retain_server"></a> [retain\_server](#input\_retain\_server) | Keep the Prometheus server available for historical queries when collection is disabled. | `bool` | `false` | no |
 
 ## Outputs
 

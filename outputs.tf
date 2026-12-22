@@ -33,13 +33,12 @@ output "metrics_collector" {
       ) ||
       (
         local.metrics_collector == "victoria_metrics" &&
-        var.victoria_metrics.enabled &&
-        var.victoria_metrics.operator.enabled
+        local.victoria_metrics_operator_available
       )
     )
     error_message = local.metrics_collector == "victoria_metrics" ? (
       var.victoria_metrics.enabled
-      ? "victoria_metrics.operator.enabled=true is required when metrics_collector is victoria_metrics."
+      ? "Set victoria_metrics.operator.enabled=true or victoria_metrics.operator.use_existing=true when metrics_collector is victoria_metrics."
       : "victoria_metrics.enabled=true is required when metrics_collector is victoria_metrics."
     ) : "prometheus.enabled=true is required when metrics_collector is prometheus."
   }
@@ -47,10 +46,12 @@ output "metrics_collector" {
 
 output "metrics_collector_status" {
   value = {
-    active                              = local.metrics_collector
-    prometheus_installed                = var.prometheus.enabled
-    victoria_metrics_installed          = var.victoria_metrics.enabled
-    victoria_metrics_operator_installed = local.victoria_metrics_operator_enabled
+    active                                  = local.metrics_collector
+    prometheus_installed                    = var.prometheus.enabled
+    prometheus_server_enabled               = var.prometheus.enabled && (local.prometheus_scraping_enabled || var.prometheus.retain_server)
+    victoria_metrics_uses_existing_operator = var.victoria_metrics.enabled && var.victoria_metrics.operator.use_existing
+    victoria_metrics_installed              = var.victoria_metrics.enabled
+    victoria_metrics_operator_installed     = local.victoria_metrics_operator_enabled
     prometheus_converter_enabled = (
       var.victoria_metrics.enabled
       ? module.victoria_metrics[0].prometheus_converter_enabled

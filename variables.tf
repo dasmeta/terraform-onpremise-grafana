@@ -384,7 +384,8 @@ variable "grafana" {
 
 variable "prometheus" {
   type = object({
-    enabled          = optional(bool, true)
+    enabled          = optional(bool, true)   # Manage the kube-prometheus-stack release.
+    retain_server    = optional(bool, false)  # Keep historical queries available when another collector is active.
     namespace        = optional(string, null) # the namespace fallbacks to var.namespace if not specified
     create_namespace = optional(bool, true)   # whether create namespace if not exist
     release_name     = optional(string, "prometheus")
@@ -505,6 +506,7 @@ variable "victoria_metrics" {
       replica_count = optional(number, 2)
     }), {})
     operator = optional(object({
+      use_existing  = optional(bool, false) # Use a compatible operator and CRDs managed outside this module.
       enabled       = optional(bool, false)
       chart_version = optional(string, "0.67.2")
       release_name  = optional(string, "victoria-metrics-operator")
@@ -536,6 +538,7 @@ variable "victoria_metrics" {
           insecure_skip_verify = optional(bool, false)
         }), null)
       }), {})
+      kube_state_metrics_max_scrape_size = optional(string, "32MiB") # Maximum response size for the generated kube-state-metrics scrape.
       managed_service_scrapes = optional(object({
         kube_state_metrics = optional(bool, true)
         node_exporter      = optional(bool, true)
@@ -559,6 +562,11 @@ variable "victoria_metrics" {
   })
   description = "Values to deploy the VictoriaMetrics cluster and Operator-managed VMAgent, and wire the selected metrics collector"
   default     = {}
+
+  validation {
+    condition     = !(var.victoria_metrics.operator.enabled && var.victoria_metrics.operator.use_existing)
+    error_message = "Choose either victoria_metrics.operator.enabled or victoria_metrics.operator.use_existing."
+  }
 
   validation {
     condition = try(

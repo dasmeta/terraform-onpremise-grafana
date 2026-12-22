@@ -82,8 +82,12 @@ resource "helm_release" "victoria_metrics" {
 
   lifecycle {
     precondition {
-      condition     = !var.agent_enabled || var.operator_enabled
-      error_message = "operator_enabled=true is required when agent_enabled=true."
+      condition     = !var.agent_enabled || local.operator_available
+      error_message = "Set operator_enabled or operator_use_existing when agent_enabled is true."
+    }
+    precondition {
+      condition     = !(var.operator_enabled && var.operator_use_existing)
+      error_message = "Choose either operator_enabled or operator_use_existing."
     }
   }
 }
@@ -108,7 +112,7 @@ resource "helm_release" "victoria_metrics_operator" {
 }
 
 resource "helm_release" "victoria_metrics_resources" {
-  count = var.operator_enabled ? 1 : 0
+  count = local.manage_resources ? 1 : 0
 
   name             = "${var.operator_release_name}-resources"
   chart            = "${path.module}/charts/resources"

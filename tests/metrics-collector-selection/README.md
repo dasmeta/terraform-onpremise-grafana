@@ -12,6 +12,8 @@ The focused test responsibilities are:
   VictoriaMetrics-only integration contract.
 - `6-operator-opt-out.tftest.hcl`: default-disabled Operator, cluster-only
   remote-write, and VictoriaMetrics collector precondition contract.
+- `9-cutover-adoption.tftest.hcl`: historical Prometheus, existing Operator
+  ownership, and the configurable kube-state-metrics limit.
 
 The native Terraform tests use mocked Grafana, Helm, Random, and Time providers.
 To run them:
@@ -26,7 +28,7 @@ The final contract covered by this fixture is:
 
 - both collector backends may be installed, while `metrics_collector` selects the only active scraper and default Grafana datasource;
 - `victoria_metrics.enabled = true` can install only the storage/query cluster without Operator CRDs or cluster-wide RBAC;
-- VictoriaMetrics collector mode requires `victoria_metrics.operator.enabled = true`, installs official Operator CRDs first, then a dependent release containing VMAgent and native scrape resources;
+- VictoriaMetrics collector mode uses the managed Operator or an existing compatible Operator and its CRDs, then renders VMAgent and native scrape resources;
 - dual-backend VictoriaMetrics mode may convert application `PodMonitor`/`ServiceMonitor` resources while migration is in progress;
 - Prometheus mode keeps the Prometheus monitor path and generates no native VictoriaMetrics KSM object or VMAgent;
 - kube-state-metrics and node-exporter are independent releases and are not owned by the Prometheus release;

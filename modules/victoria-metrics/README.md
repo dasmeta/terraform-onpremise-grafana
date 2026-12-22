@@ -11,8 +11,12 @@ resource name and `agent.replica_count` controls replicas. The VMAgent writes
 to the derived vminsert service and does not own vmstorage PVCs. There is no
 standalone agent Helm release.
 
-`agent_enabled = true` requires `operator_enabled = true`. The Operator Helm
-release owns only the controller and official CRDs. A second
+`agent_enabled = true` requires `operator_enabled = true` or
+`operator_use_existing = true`. The two options are mutually exclusive.
+In external mode the existing Operator and CRDs must already be installed.
+The module creates the VMAgent custom-resource release without installing a
+second Operator. The Operator Helm release owns only the controller and official
+CRDs. A separate
 module-local Helm release depends on it and owns all generated custom-resource
 instances. This makes a clean VictoriaMetrics-only install valid without
 Prometheus Operator CRDs. The Prometheus monitor converter is enabled only
@@ -26,7 +30,9 @@ must provide native `VMPodScrape`/`VMServiceScrape` resources. Terraform never
 reads Secret values. Inline
 `agent_extra_scrape_configs` is only for exceptional unauthenticated targets
 without monitor CRs and must contain no credentials. Direct child-module
-callers that replace a generated service scrape set the corresponding
+callers can set `agent_kube_state_metrics_max_scrape_size` to increase the
+generated monitor’s response limit from the default `32MiB`. Callers that
+already own a service scrape set the corresponding
 `agent_kube_state_metrics_enabled`, `agent_node_exporter_enabled`,
 `agent_tempo_enabled`, or `agent_loki_enabled` input to `false`. Root-module
 callers use `victoria_metrics.agent.managed_service_scrapes` for the same
@@ -210,6 +216,7 @@ No modules.
 | <a name="input_agent_extra_scrape_configs"></a> [agent\_extra\_scrape\_configs](#input\_agent\_extra\_scrape\_configs) | Non-secret inlineScrapeConfig entries for the VMAgent custom resource; direct child callers replacing a module integration must disable its matching agent\_*\_enabled input. | `any` | `[]` | no |
 | <a name="input_agent_kube_state_metrics_enabled"></a> [agent\_kube\_state\_metrics\_enabled](#input\_agent\_kube\_state\_metrics\_enabled) | Whether to render the native KSM VMServiceScrape when the remaining collector and exporter gates also pass. | `bool` | `true` | no |
 | <a name="input_agent_kube_state_metrics_fullname"></a> [agent\_kube\_state\_metrics\_fullname](#input\_agent\_kube\_state\_metrics\_fullname) | Resolved name of the independent kube-state-metrics Service; the native VMServiceScrape adds a victoria-metrics suffix to avoid converter ownership collisions. | `string` | `"prometheus-kube-state-metrics"` | no |
+| <a name="input_agent_kube_state_metrics_max_scrape_size"></a> [agent\_kube\_state\_metrics\_max\_scrape\_size](#input\_agent\_kube\_state\_metrics\_max\_scrape\_size) | Maximum response size for the generated kube-state-metrics endpoint, including units such as MiB. | `string` | `"32MiB"` | no |
 | <a name="input_agent_kube_state_metrics_namespace"></a> [agent\_kube\_state\_metrics\_namespace](#input\_agent\_kube\_state\_metrics\_namespace) | Namespace containing the independent kube-state-metrics Service. | `string` | `"monitoring"` | no |
 | <a name="input_agent_kube_state_metrics_release_name"></a> [agent\_kube\_state\_metrics\_release\_name](#input\_agent\_kube\_state\_metrics\_release\_name) | Helm instance label of the independent kube-state-metrics Service. | `string` | `"kube-state-metrics"` | no |
 | <a name="input_agent_kubelet_metrics"></a> [agent\_kubelet\_metrics](#input\_agent\_kubelet\_metrics) | Union of metric-name patterns retained from native node scrapes; known patterns are routed to matching kubelet, cAdvisor, or resource endpoints, while unknown patterns apply to all enabled endpoints. | `list(string)` | <pre>[<br/>  "container_cpu_.*",<br/>  "container_memory_.*",<br/>  "container_network_.*",<br/>  "pod_cpu_usage_seconds_total",<br/>  "pod_memory_working_set_bytes",<br/>  "kubelet_volume_stats.*",<br/>  "volume_operation_total_seconds.*",<br/>  "container_fs_.*"<br/>]</pre> | no |
@@ -239,8 +246,10 @@ No modules.
 | <a name="input_operator_enabled"></a> [operator\_enabled](#input\_operator\_enabled) | Whether to install the VictoriaMetrics Operator, its CRDs/RBAC, and the dependent custom-resource release. | `bool` | `false` | no |
 | <a name="input_operator_extra_configs"></a> [operator\_extra\_configs](#input\_operator\_extra\_configs) | Non-protected VictoriaMetrics Operator chart overrides. | `any` | `{}` | no |
 | <a name="input_operator_release_name"></a> [operator\_release\_name](#input\_operator\_release\_name) | VictoriaMetrics Operator Helm release name. | `string` | `"victoria-metrics-operator"` | no |
+| <a name="input_operator_use_existing"></a> [operator\_use\_existing](#input\_operator\_use\_existing) | Use an existing VictoriaMetrics Operator and CRDs without managing its Helm release. | `bool` | `false` | no |
 | <a name="input_prometheus_converter_enabled"></a> [prometheus\_converter\_enabled](#input\_prometheus\_converter\_enabled) | Whether the Operator converts Prometheus monitor resources during a dual-backend migration. | `bool` | `true` | no |
 | <a name="input_release_name"></a> [release\_name](#input\_release\_name) | victoria metrics release name | `string` | `"victoria-metrics"` | no |
+
 
 ## Outputs
 
@@ -291,6 +300,7 @@ No modules.
 | <a name="input_agent_extra_scrape_configs"></a> [agent\_extra\_scrape\_configs](#input\_agent\_extra\_scrape\_configs) | Non-secret inlineScrapeConfig entries for the VMAgent custom resource. | `any` | `[]` | no |
 | <a name="input_agent_kube_state_metrics_enabled"></a> [agent\_kube\_state\_metrics\_enabled](#input\_agent\_kube\_state\_metrics\_enabled) | Whether to render the native KSM VMServiceScrape when the remaining collector and exporter gates also pass. | `bool` | `true` | no |
 | <a name="input_agent_kube_state_metrics_fullname"></a> [agent\_kube\_state\_metrics\_fullname](#input\_agent\_kube\_state\_metrics\_fullname) | Resolved name of the independent kube-state-metrics Service; the native VMServiceScrape adds a victoria-metrics suffix to avoid converter ownership collisions. | `string` | `"prometheus-kube-state-metrics"` | no |
+| <a name="input_agent_kube_state_metrics_max_scrape_size"></a> [agent\_kube\_state\_metrics\_max\_scrape\_size](#input\_agent\_kube\_state\_metrics\_max\_scrape\_size) | Maximum response size for the generated kube-state-metrics endpoint, including units such as MiB. | `string` | `"32MiB"` | no |
 | <a name="input_agent_kube_state_metrics_namespace"></a> [agent\_kube\_state\_metrics\_namespace](#input\_agent\_kube\_state\_metrics\_namespace) | Namespace containing the independent kube-state-metrics Service. | `string` | `"monitoring"` | no |
 | <a name="input_agent_kube_state_metrics_release_name"></a> [agent\_kube\_state\_metrics\_release\_name](#input\_agent\_kube\_state\_metrics\_release\_name) | Helm instance label of the independent kube-state-metrics Service. | `string` | `"kube-state-metrics"` | no |
 | <a name="input_agent_kubelet_metrics"></a> [agent\_kubelet\_metrics](#input\_agent\_kubelet\_metrics) | Union of metric-name patterns retained from native node scrapes; known patterns are routed to matching kubelet, cAdvisor, or resource endpoints, while unknown patterns apply to all enabled endpoints. | `list(string)` | <pre>[<br/>  "container_cpu_.*",<br/>  "container_memory_.*",<br/>  "container_network_.*",<br/>  "pod_cpu_usage_seconds_total",<br/>  "pod_memory_working_set_bytes",<br/>  "kubelet_volume_stats.*",<br/>  "volume_operation_total_seconds.*",<br/>  "container_fs_.*"<br/>]</pre> | no |
@@ -320,8 +330,10 @@ No modules.
 | <a name="input_operator_enabled"></a> [operator\_enabled](#input\_operator\_enabled) | Whether to install the VictoriaMetrics Operator, its CRDs/RBAC, and the dependent custom-resource release. | `bool` | `false` | no |
 | <a name="input_operator_extra_configs"></a> [operator\_extra\_configs](#input\_operator\_extra\_configs) | Non-protected VictoriaMetrics Operator chart overrides. | `any` | `{}` | no |
 | <a name="input_operator_release_name"></a> [operator\_release\_name](#input\_operator\_release\_name) | VictoriaMetrics Operator Helm release name. | `string` | `"victoria-metrics-operator"` | no |
+| <a name="input_operator_use_existing"></a> [operator\_use\_existing](#input\_operator\_use\_existing) | Use an existing VictoriaMetrics Operator and CRDs without managing its Helm release. | `bool` | `false` | no |
 | <a name="input_prometheus_converter_enabled"></a> [prometheus\_converter\_enabled](#input\_prometheus\_converter\_enabled) | Whether the Operator converts Prometheus monitor resources during a dual-backend migration. | `bool` | `true` | no |
 | <a name="input_release_name"></a> [release\_name](#input\_release\_name) | victoria metrics release name | `string` | `"victoria-metrics"` | no |
+
 
 ## Outputs
 

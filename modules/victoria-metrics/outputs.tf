@@ -15,7 +15,7 @@ output "operator_release" {
 
 output "resources_release" {
   description = "Non-sensitive identity of the Helm release that creates VictoriaMetrics custom-resource instances after the Operator CRDs."
-  value = var.operator_enabled ? {
+  value = local.manage_resources ? {
     name      = helm_release.victoria_metrics_resources[0].name
     namespace = helm_release.victoria_metrics_resources[0].namespace
     chart     = "victoria-metrics-resources"
@@ -29,9 +29,9 @@ output "prometheus_converter_enabled" {
 
 output "native_node_scrapes" {
   value = {
-    kubelet  = var.operator_enabled && var.agent_enabled && var.agent_kubelet_scrape_enabled
-    cadvisor = var.operator_enabled && var.agent_enabled && var.agent_cadvisor_scrape_enabled
-    resource = var.operator_enabled && var.agent_enabled && var.agent_resource_scrape_enabled
+    kubelet  = local.operator_available && var.agent_enabled && var.agent_kubelet_scrape_enabled
+    cadvisor = local.operator_available && var.agent_enabled && var.agent_cadvisor_scrape_enabled
+    resource = local.operator_available && var.agent_enabled && var.agent_resource_scrape_enabled
   }
   description = "Resolved native VMNodeScrape activation state."
 }
@@ -40,37 +40,37 @@ output "native_kubernetes_component_scrapes" {
   value = {
     api_server = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.api_server
     )
     core_dns = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.core_dns
     )
     kube_proxy = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.kube_proxy
     )
     controller_manager = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.controller_manager
     )
     scheduler = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.scheduler
     )
     etcd = (
       var.agent_enabled &&
-      var.operator_enabled &&
+      local.operator_available &&
       var.agent_standalone &&
       var.agent_kubernetes_component_scrapes.etcd
     )
