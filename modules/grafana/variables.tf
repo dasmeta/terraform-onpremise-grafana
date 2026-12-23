@@ -26,7 +26,7 @@ variable "grafana_wait_duration" {
 variable "chart_version" {
   type        = string
   description = "grafana chart version"
-  default     = "14.3.1"
+  default     = "15.5.3"
 }
 
 variable "chart_repository" {
