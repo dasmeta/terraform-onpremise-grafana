@@ -1,4 +1,7 @@
 locals {
+  operator_available = var.operator_enabled || var.operator_use_existing
+  manage_resources   = var.operator_enabled || (var.operator_use_existing && var.agent_enabled)
+
   vmstorage_affinity_app = coalesce(try(var.extra_configs.vmstorage.name, null), "vmstorage")
   vmstorage_affinity_release = coalesce(
     try(var.extra_configs.argocdReleaseOverride, null), var.release_name,
@@ -419,7 +422,7 @@ locals {
       endpoints = [{
         port            = "http"
         honorLabels     = true
-        max_scrape_size = "32MiB"
+        max_scrape_size = var.agent_kube_state_metrics_max_scrape_size
         metricRelabelConfigs = [{
           source_labels = ["__name__"]
           regex         = "^go_.*"

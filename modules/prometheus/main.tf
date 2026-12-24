@@ -11,7 +11,7 @@ resource "helm_release" "prometheus" {
 
   values = [
     templatefile("${path.module}/values/prometheus-values.yaml.tpl", {
-      prometheus_enabled = var.collector_enabled
+      prometheus_enabled = var.collector_enabled || var.retain_server
       retention_days     = var.configs.retention_days
       storage_class_name = var.configs.storage_class
       storage_size       = var.configs.storage_size
@@ -53,9 +53,13 @@ resource "helm_release" "prometheus" {
       nodeExporter = {
         enabled = false
       }
-      prometheus = {
-        enabled = var.collector_enabled
-      }
+      prometheus = merge(
+        { enabled = var.collector_enabled || var.retain_server },
+        jsondecode(local.historical_server ? jsonencode({
+          agentMode      = false
+          prometheusSpec = local.historical_prometheus_spec
+        }) : "{}")
+      )
     })
   ]
 

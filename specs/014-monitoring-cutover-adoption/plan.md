@@ -1,0 +1,10 @@
+# Base module implementation plan
+
+Repository: `dasmeta/terraform-onpremise-grafana`, based on main. Scope: root collector contract and the Prometheus and VictoriaMetrics submodules, consumer usage, and mocked tests. Shared guidance: the constitution repository's Speckit module-change gate and Terraform module standards. This extends the existing provider-backed wrappers. No new provider, provider minimum, or repository automation is required. The existing nested collector test stack is the applicable verification surface.
+
+1. Add an opt-in `prometheus.retain_server` flag. Keep its Helm resource address, merge protected historical-mode settings last, and retain Alertmanager configuration. Use selectors that cannot match and chart values that clear scraping and writes. Keep the chart’s existing Alertmanager discovery and configure an alert relabel rule to drop notifications from this server.
+2. Add mutually exclusive `victoria_metrics.operator.use_existing`. Treat the operator as available for collector validation and native-resource rendering, and continue managing only the custom-resource Helm release in that mode. Preserve Helm release names and addresses. An externally managed operator already has its CRDs and RBAC installed.
+3. Pass `victoria_metrics.agent.kube_state_metrics_max_scrape_size` through to the managed endpoint. Keep the existing opt-out for a caller-owned endpoint. Document the ownership path instead of assuming a live object is already imported.
+4. Verify with isolated mocked plans, chart-value checks, and the current collector suite. Review default paths and confirm that no live environment is used for testing.
+
+The existing values and generated resource addresses remain the defaults. Activating ownership flags in an existing environment requires an ownership review before changing Terraform state. Primary chart evidence is the upstream kube-prometheus-stack 75.8.0 Prometheus template, which defines the supported selector fields and optional scrape configuration.

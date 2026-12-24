@@ -1,4 +1,28 @@
 locals {
+  historical_server = var.retain_server && !var.collector_enabled
+
+  # Contradictory requirements on the same label select no objects. An empty
+  # selector would select all objects in the configured namespaces.
+  empty_selection = {
+    matchExpressions = [
+      { key = "app.kubernetes.io/name", operator = "Exists" },
+      { key = "app.kubernetes.io/name", operator = "DoesNotExist" },
+    ]
+  }
+  historical_prometheus_spec = {
+    serviceMonitorSelector              = local.empty_selection
+    podMonitorSelector                  = local.empty_selection
+    probeSelector                       = local.empty_selection
+    scrapeConfigSelector                = local.empty_selection
+    ruleSelector                        = local.empty_selection
+    additionalScrapeConfigs             = []
+    additionalScrapeConfigsSecret       = { enabled = false }
+    remoteWrite                         = []
+    enableRemoteWriteReceiver           = false
+    additionalAlertRelabelConfigs       = [{ action = "drop", regex = ".*" }]
+    additionalAlertRelabelConfigsSecret = null
+  }
+
   kubelet_labels = format("^(%s)$", join("|", var.configs.kubelet_metrics))
 
   ingress_annotations = merge(

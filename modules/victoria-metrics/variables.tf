@@ -40,6 +40,12 @@ variable "operator_enabled" {
   default     = false
 }
 
+variable "operator_use_existing" {
+  type        = bool
+  default     = false
+  description = "Use an existing VictoriaMetrics Operator and CRDs without managing its Helm release."
+}
+
 variable "operator_chart_version" {
   type        = string
   description = "Pinned VictoriaMetrics Operator Helm chart version."
@@ -187,6 +193,17 @@ variable "agent_kubernetes_component_scrapes" {
       try(length(trimspace(var.agent_kubernetes_component_scrapes.scheduler_tls.ca_file)) > 0, false),
     ])
     error_message = "Enabled controller-manager and scheduler scrapes require explicit TLS settings with either a non-empty CA file path or insecure_skip_verify=true."
+  }
+}
+
+variable "agent_kube_state_metrics_max_scrape_size" {
+  type        = string
+  default     = "32MiB"
+  description = "Maximum response size for the generated kube-state-metrics endpoint, including units such as MiB."
+
+  validation {
+    condition     = can(regex("^[1-9][0-9]*(B|KiB|MiB|GiB)$", var.agent_kube_state_metrics_max_scrape_size))
+    error_message = "Set a positive scrape size with units B, KiB, MiB or GiB, for example 80MiB."
   }
 }
 

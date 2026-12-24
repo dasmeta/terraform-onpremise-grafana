@@ -6,9 +6,13 @@ locals {
     var.victoria_metrics.enabled &&
     var.victoria_metrics.operator.enabled
   )
+  victoria_metrics_operator_available = (
+    local.victoria_metrics_operator_enabled ||
+    (var.victoria_metrics.enabled && var.victoria_metrics.operator.use_existing)
+  )
   victoria_metrics_agent_enabled = (
     local.metrics_collector == "victoria_metrics" &&
-    local.victoria_metrics_operator_enabled
+    local.victoria_metrics_operator_available
   )
   prometheus_converter_enabled = (
     var.prometheus.enabled &&
