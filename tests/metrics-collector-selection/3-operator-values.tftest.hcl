@@ -113,6 +113,48 @@ run "prometheus_component_monitors_remain_available_for_conversion" {
   }
 }
 
+run "operator_preserves_heterogeneous_helm_overrides" {
+  command = plan
+
+  module {
+    source = "../../modules/victoria-metrics"
+  }
+
+  variables {
+    operator_enabled = true
+    operator_extra_configs = {
+      image             = { tag = "v0.74.0" }
+      admissionWebhooks = { enabled = false }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      jsondecode(helm_release.victoria_metrics_operator[0].values[0]).image.tag == "v0.74.0",
+      jsondecode(helm_release.victoria_metrics_operator[0].values[0]).admissionWebhooks.enabled == false,
+    ])
+    error_message = "The operator Helm overrides must preserve the image tag and boolean webhook setting."
+  }
+}
+
+run "operator_accepts_null_helm_overrides" {
+  command = plan
+
+  module {
+    source = "../../modules/victoria-metrics"
+  }
+
+  variables {
+    operator_enabled       = true
+    operator_extra_configs = null
+  }
+
+  assert {
+    condition     = jsondecode(helm_release.victoria_metrics_operator[0].values[1]).rbac.create == true
+    error_message = "The operator must keep the selector-managed RBAC setting when Helm overrides are null."
+  }
+}
+
 run "operator_values_are_selector_owned" {
   command = plan
 

@@ -634,11 +634,7 @@ locals {
     var.agent_enabled ? [local.agent_object] : [],
   )
 
-  operator_raw_extra_configs = (
-    var.operator_extra_configs == null
-    ? tomap({})
-    : merge({}, var.operator_extra_configs)
-  )
+  operator_raw_extra_configs = merge({}, var.operator_extra_configs)
 
   operator_raw_extra_args = try(local.operator_raw_extra_configs.extraArgs, null)
 
